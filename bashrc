@@ -205,6 +205,7 @@ case "${OSid2}" in
 "rhel8"|"rocky8")
   export BISONVER=3.0.4
   export CMAKEVER=3.28.0
+  export LLVMVER=21.1.0
   ;;
 
 *)
