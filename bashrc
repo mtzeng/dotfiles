@@ -202,7 +202,7 @@ case "${OSid2}" in
   #export BINUTILSVER=2.30
   ;;
 
-"rhel8")
+"rhel8"|"rocky8")
   export BISONVER=3.0.4
   export CMAKEVER=3.28.0
   ;;
