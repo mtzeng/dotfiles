@@ -1,0 +1,37 @@
+#!/bin/sh
+
+echo "generating compile_commands.json.nic"
+BUILD_LOG=$(fd "log.do_compile\." | grep rglinux)
+compiledb -f -p "${BUILD_LOG}" -o compile_commands.json.nic
+BUILD_LOG=$(fd "log.do_compile\." | grep broadcom-wifi)
+compiledb -p "${BUILD_LOG}" -o compile_commands.json.nic
+
+# May need to remove gcc option -mabi=lp64 -march=armv7-a
+# ~/.config/clangd/config.yaml
+#CompileFlags:
+#  Remove: [-mabi=lp64, -march=armv7-a]
+#
+
+# generate dongle compiledb
+# example of BUILD_STR
+#-------- Building: config_pcie_fdap_release_airiq from /projects/wlan_sw_ae3/mtzengc/504L02/188.25020/bcmdrivers/broadcom/net/wl/impl83/main/build/dongle/43684b0-ram --------
+
+grep "^-------- Building: " "${BUILD_LOG}" | while read -r PREFIX BUILDING BUILD_TARGET FROM BUILD_BASE POSTFIX; do
+  if [ ! -d "${BUILD_BASE}"/"${BUILD_TARGET}" ]; then
+	  continue
+  fi
+
+  CHIP=${BUILD_BASE##*/}
+  CHIP=${CHIP%-*} # remove '-ram' or '-roml'
+  CHIP=${CHIP^^}
+
+  [ "$CHIP" = "43684B0" ] && CHIP="43684B"
+
+  echo "generating compile_commands.json.${CHIP}"
+  CC=$(grep "\-o wlc\.o" "${BUILD_LOG}" | grep "${CHIP}" | tr ' ' '\n' | grep -m1 '.*gcc$')
+  grep "^${CC}" "${BUILD_LOG}" | grep "${CHIP}" > "${BUILD_LOG}"."${CHIP}"
+  cp -f compile_commands.json.nic compile_commands.json."${CHIP}"
+  BUILD_DIR="${BUILD_BASE}"/"${BUILD_TARGET}"
+  compiledb -d "${BUILD_DIR}" -p "${BUILD_LOG}"."${CHIP}" -o compile_commands.json."${CHIP}"
+  rm -f "${BUILD_LOG}"."${CHIP}"
+done
