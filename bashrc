@@ -259,6 +259,10 @@ alias socram_analyzer_bca.py="~/bin/gdb_scripts/socram_analyzer_bca.py -g -s -c"
 # Enable X11 forwarding
 alias ssh='ssh -X'
 
+if [ -f $HOME/.config/cu/config ]; then
+  alias cu='cu -I $HOME/.config/cu/config'
+fi
+
 # Functions
 # --------------------------------------------------------------------
 

@@ -1,0 +1,10 @@
+# default for all
+type direct
+speed 115200
+
+port serial-cm0
+device /dev/cu.usbserial-142102
+hardflow false
+
+port serial-usb0
+device /dev/cu.usbserial-14210

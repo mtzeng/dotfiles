@@ -1,0 +1,5 @@
+system cm0
+port serial-cm0
+
+system usb0
+port serial-usb0
