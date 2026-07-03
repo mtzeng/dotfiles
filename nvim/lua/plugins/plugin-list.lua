@@ -1,6 +1,6 @@
 return {
   -- $HOME/.local/share/nvim/lazy/LazyVim/lua/lazyvim/plugins
-  
+
   -- lsp/init.lua
   -- lspconfig
   -- { "neovim/nvim-lspconfig", enabled = false },
