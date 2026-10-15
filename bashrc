@@ -297,9 +297,11 @@ export FZF_DEFAULT_OPTS="--reverse --bind 'tab:down,shift-tab:up'"
 
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
 
-# https://github.com/lincheney/fzf-tab-completion
-source ~/.fzf-tab-completion/bash/fzf-bash-completion.sh
-bind -x '"\t": fzf_bash_completion'
+if [ -f ~/.fzf-tab-completion/bash/fzf-bash-completion.sh ]; then
+  # https://github.com/lincheney/fzf-tab-completion
+  source ~/.fzf-tab-completion/bash/fzf-bash-completion.sh
+  bind -x '"\t": fzf_bash_completion'
 
-export FZF_COMPLETION_AUTO_COMMON_PREFIX=true
-export FZF_COMPLETION_AUTO_COMMON_PREFIX_PART=true
+  export FZF_COMPLETION_AUTO_COMMON_PREFIX=true
+  export FZF_COMPLETION_AUTO_COMMON_PREFIX_PART=true
+fi
