@@ -152,7 +152,6 @@ chbuild devel
 updpath PATH $HOME/bin
 
 export P4PORT=ssl:pf-bca-3240-mas.devops.broadcom.net:3240
-export P4VER=2023.1
 export P4USER=mt952679
 export P4CLIENT=mt952679
 export P4EDITOR=vi
@@ -206,6 +205,11 @@ case "${OSid2}" in
   export BISONVER=3.0.4
   export CMAKEVER=3.28.0
   export LLVMVER=21.1.0
+
+  # for wlan0X, keep default for others
+  if [[ $OSid2 == "rocky8" ]]; then
+    export P4VER=2023.1
+  fi
   ;;
 
 *)
@@ -286,9 +290,16 @@ if command -v fd >/dev/null 2>&1; then
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
   export FZF_ALT_C_COMMAND="fd --type directory"
 fi
-export FZF_DEFAULT_OPTS="--reverse"
+export FZF_DEFAULT_OPTS="--reverse --bind 'tab:down,shift-tab:up'"
 
 # unset POSIXLY_CORRECT for fzf scripts
 [ ${POSIXLY_CORRECT+x} ] && unset POSIXLY_CORRECT
 
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
+
+# https://github.com/lincheney/fzf-tab-completion
+source ~/.fzf-tab-completion/bash/fzf-bash-completion.sh
+bind -x '"\t": fzf_bash_completion'
+
+export FZF_COMPLETION_AUTO_COMMON_PREFIX=true
+export FZF_COMPLETION_AUTO_COMMON_PREFIX_PART=true
