@@ -112,8 +112,34 @@ grep "^-------- Building: " "${BUILD_LOG}" | while read -r PREFIX BUILDING BUILD
   [ "$CHIP" = "43684B0" ] && CHIP="43684B"
 
   echo "generating compile_commands.json.${PROFILE}.${CHIP}"
-  CC=$(grep "\-o wlc\.o" "${BUILD_LOG}" | grep "${CHIP}" | tr ' ' '\n' | grep -m1 '.*gcc$')
-  grep "^${CC}" "${BUILD_LOG}" | grep "${CHIP}" > "${BUILD_LOG}"."${CHIP}"
+  # Single-pass POSIX awk: buffer full command until trailing backslash or semicolon ends, then evaluate and reset
+  awk -v chip="${CHIP}" '
+    # 1. Start/reset buffer on compiler invocation
+    /^[^ ]+gcc / {
+      has_cont = ($0 ~ /\\$/)
+      sub(/\\$/, "")
+      cmd = $0
+      if (!has_cont) check_and_print()
+      next
+    }
+
+    # 2. Ignore non-flag lines (interleaved noise) or lines outside a command block
+    !cmd || $0 !~ /^[[:space:]]+-/ { next }
+
+    # 3. Append continuation lines until command terminates
+    {
+      has_cont = ($0 ~ /\\$/)
+      sub(/\\$/, "")
+      cmd = cmd $0
+      if (!has_cont || $0 ~ /;/) check_and_print()
+    }
+
+    function check_and_print() {
+      # Match either single-line (-c -o) or two-stage (-S -o) compilation for the target chip
+      if (cmd ~ /(-c|-S) -o / && index(cmd, chip)) print cmd
+      cmd = ""
+    }
+  ' "${BUILD_LOG}" > "${BUILD_LOG}.${CHIP}"
   cp -f compile_commands.json."${PROFILE}".nic compile_commands.json."${PROFILE}"."${CHIP}"
   BUILD_DIR="${BUILD_BASE}"/"${BUILD_TARGET}"
   compiledb -d "${BUILD_DIR}" -p "${BUILD_LOG}"."${CHIP}" -o compile_commands.json."${PROFILE}"."${CHIP}"
