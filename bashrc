@@ -285,23 +285,17 @@ fi
 # Fuzzy Finder
 # --------------------------------------------------------------------
 
-if command -v fd >/dev/null 2>&1; then
-  export FZF_DEFAULT_COMMAND="fd --type file"
-  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-  export FZF_ALT_C_COMMAND="fd --type directory"
-fi
-export FZF_DEFAULT_OPTS="--reverse --bind 'tab:down,shift-tab:up'"
+if command -v fzf >/dev/null 2>&1; then
+  if command -v fd >/dev/null 2>&1; then
+    export FZF_DEFAULT_COMMAND="fd --type file"
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND="fd --type directory"
+  fi
+  export FZF_DEFAULT_OPTS="--reverse --bind 'tab:down,shift-tab:up'"
 
-# unset POSIXLY_CORRECT for fzf scripts
-[ ${POSIXLY_CORRECT+x} ] && unset POSIXLY_CORRECT
+  # unset POSIXLY_CORRECT for fzf scripts
+  [ ${POSIXLY_CORRECT+x} ] && unset POSIXLY_CORRECT
 
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
-
-if [ -f ~/.fzf-tab-completion/bash/fzf-bash-completion.sh ]; then
-  # https://github.com/lincheney/fzf-tab-completion
-  source ~/.fzf-tab-completion/bash/fzf-bash-completion.sh
-  bind -x '"\t": fzf_bash_completion'
-
-  export FZF_COMPLETION_AUTO_COMMON_PREFIX=true
-  export FZF_COMPLETION_AUTO_COMMON_PREFIX_PART=true
+  # Set up fzf key bindings and fuzzy completion
+  eval "$(fzf --bash)"
 fi
